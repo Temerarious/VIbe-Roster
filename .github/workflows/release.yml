@@ -1,0 +1,49 @@
+# A tag v<version> builds the source, runs its tests against the finished plugin in package/ and publishes
+# VIbe-Roster-<version>.zip (the plugin alone; the rest comes with VIbe Together 1.6.0 or newer) and SHA256SUMS.txt.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag is this version
+        run: |
+          $v = [regex]::Match((Get-Content -Raw README.md), 'Status: v([0-9.]+)').Groups[1].Value
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "README.md says $v" }
+          "VERSION=$v" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - name: Build and test
+        run: |
+          cmake -S . -B build
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build build --config Release
+          if ($LASTEXITCODE) { exit 1 }
+          ./build/Release/extra_characters_test.exe
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Package
+        run: |
+          New-Item -ItemType Directory -Force dist, stage/licenses | Out-Null
+          New-Item -ItemType Directory -Force stage/plugins | Out-Null
+          Copy-Item package/plugins/extra-characters.asi stage/plugins/
+          Copy-Item LICENSE stage/
+          Copy-Item RELEASE.md stage/README.md
+          Copy-Item third_party/minhook/LICENSE.txt stage/licenses/minhook.txt
+          Copy-Item third_party/vise/LICENSE stage/licenses/vise.txt
+          $zip = "VIbe-Roster-$env:VERSION.zip"
+          Compress-Archive -Path stage/* -DestinationPath "dist/$zip"
+          "$((Get-FileHash "dist/$zip" -Algorithm SHA256).Hash.ToLower())  $zip" | Out-File -Encoding ascii dist/SHA256SUMS.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" (Get-Item dist/*.zip) dist/SHA256SUMS.txt --title "VIbe-Roster ${{ github.ref_name }}" --notes-file RELEASE.md
