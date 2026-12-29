@@ -1,0 +1,18 @@
+; VIbe-Roster (2 permanent stand-in slots max: Slot 3 Male & Slot 4 Female)
+; Compatible with Modmee (.mmchar / .txt) and VIbe Together saved characters.
+
+[Slot3]
+enabled=1
+name=Stand-In 3
+file=
+model=a_m_x_dodos_rising_00
+sex=male
+portrait=
+
+[Slot4]
+enabled=1
+name=Stand-In 4
+file=
+model=a_f_x_dodos_rising_00
+sex=female
+portrait=

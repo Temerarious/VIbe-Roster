@@ -1,0 +1,26 @@
+# Build outputs
+build/
+out/
+dist/
+*.obj
+*.o
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.exe
+*.dll
+*.asi
+!package/plugins/*.asi
+!package/plugins/modmee_core/modmee_core.dll
+
+# Runtime logs, backups & local config
+*.log
+*.bak
+test_extra_characters.ini
+
+# IDE / Editor
+.vs/
+.vscode/
+.idea/
+CMakeUserPresets.json
