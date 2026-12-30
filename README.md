@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="logo.png" alt="VIbe Roster logo" width="320">
+</p>
+
 # VIbe-Roster — Extra Character Slots Mod
 
 Adds up to **two playable characters of your own** to a newer title's character selector, next to the story characters. Switch to them, or meet up with one as your partner. No base files are changed.
